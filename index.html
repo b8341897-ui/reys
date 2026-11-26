@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Рейс — біржа вантажних заявок</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500&family=Unbounded:wght@500;700&display=swap">
+<style>
+:root{
+  --bg:#f4f5f2; --surface:#fff; --ink:#14181c; --muted:#58626b; --line:#d9dcd6;
+  --accent:#f5c400; --on-accent:#14181c; --ok:#1f9d6b; --bad:#c0392b;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#101418; --surface:#1a2026; --ink:#eef0ee; --muted:#9aa5ae; --line:#2b343c;
+    --ok:#46d19a; --bad:#ff7a68; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#101418; --surface:#1a2026; --ink:#eef0ee; --muted:#9aa5ae; --line:#2b343c;
+  --ok:#46d19a; --bad:#ff7a68; color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Onest,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px 56px}
+header{padding:20px 0}
+.logo{font-family:Unbounded,Onest,sans-serif;font-weight:700;font-size:1.05rem}
+.logo i{display:inline-block;width:14px;height:14px;background:var(--accent);margin-right:8px;transform:skew(-14deg)}
+h1{font-family:Unbounded,Onest,sans-serif;font-weight:700;font-size:clamp(1.8rem,6vw,3.1rem);line-height:1.08;letter-spacing:-.03em;margin:28px 0 14px;max-width:18ch}
+.lede{color:var(--muted);font-size:1.08rem;max-width:52ch;margin:0 0 26px}
+.note{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:10px 14px;margin:0 0 18px;font-size:.92rem;color:var(--muted)}
+.tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+button,.btn{font:inherit;font-weight:500;cursor:pointer;padding:11px 20px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink)}
+button.primary,.tabs button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chips button{padding:6px 14px;font-size:.9rem;border-radius:999px}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:12px}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.route{font-family:Unbounded,Onest,sans-serif;font-weight:500;font-size:1.1rem;margin:0}
+.badge{font-size:.8rem;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.badge.open{color:var(--ok);border-color:var(--ok)}
+.meta{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--muted);margin:10px 0 0;font-size:.95rem}
+.meta b{color:var(--ink);font-weight:500}
+.act{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.contact{font-weight:500}
+.confirm{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);display:grid;gap:10px}
+.confirm .ctitle{margin:0;font-weight:500}
+.confirm label{margin:0}
+.chk{display:flex;gap:8px;align-items:flex-start;color:var(--ink)}
+.chk input{width:auto;margin-top:4px}
+.h2{font-family:Unbounded,Onest,sans-serif;font-weight:500;font-size:1.15rem;margin:28px 0 10px}
+.scroll{overflow-x:auto}
+.ptable{border-collapse:collapse;width:100%;font-size:.92rem}
+.ptable th,.ptable td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.ptable th{color:var(--muted);font-weight:500}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px;margin:0 0 10px;overflow-x:auto;white-space:pre-wrap;word-break:break-all;font-size:.85rem}
+.gen{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+@media (max-width:600px){.gen{grid-template-columns:1fr}}
+.empty{color:var(--muted);text-align:center;padding:36px 0}
+form{display:grid;grid-template-columns:1fr 1fr;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px}
+form .full{grid-column:1/-1}
+label{display:block;font-size:.88rem;color:var(--muted);margin-bottom:4px}
+input,select,textarea{width:100%;font:inherit;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.two{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.msg{min-height:1.4em;font-size:.92rem}
+.msg.err{color:var(--bad)}
+@media (max-width:600px){form{grid-template-columns:1fr}}
+footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+[hidden]{display:none!important}
+header{display:flex;justify-content:space-between;align-items:center}
+.gear{padding:4px 12px;font-size:1.4rem;line-height:1.2;border-radius:999px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
+.dlg{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;max-width:480px;width:100%;max-height:90vh;overflow:auto;padding:20px}
+.dtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.h3{font-size:1rem;font-weight:500;margin:18px 0 8px}
+.hint{color:var(--muted);font-size:.92rem;margin:0 0 10px}
+.fgrid{display:grid;gap:10px;margin-bottom:12px}
+.slide{position:relative;margin:18px 0 8px}
+.slide input{-webkit-appearance:none;appearance:none;width:100%;height:52px;margin:0;padding:0;border:0;border-radius:999px;background:var(--line)}
+.slide input::-webkit-slider-thumb{-webkit-appearance:none;width:52px;height:52px;border-radius:50%;background:var(--accent);border:0;cursor:grab}
+.slide input::-moz-range-thumb{width:52px;height:52px;border-radius:50%;background:var(--accent);border:0;cursor:grab}
+.slide span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-left:40px;color:var(--muted);font-weight:500;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><div class="logo"><i></i>Рейс</div><button id="gear" class="gear" type="button" aria-label="Налаштування" title="Налаштування">⚙</button></header>
+  <main>
+    <h1>Є вантаж? Опублікуйте заявку. Перевізник її візьме.</h1>
+    <p class="lede">Клієнти описують, що і куди везти. Перевізники бачать заявки по Україні та за кордоном і беруть ті, що підходять.</p>
+    <div id="notes"></div>
+
+    <div class="tabs">
+      <button id="tabBoard" class="on" type="button">Дошка заявок</button>
+      <button id="tabNew" type="button">Створити заявку</button>
+      <button id="tabCab" type="button" hidden>Кабінет</button>
+      <button id="tabInbox" type="button" hidden>Пошта заявок</button>
+    </div>
+
+    <section id="board">
+      <div class="chips" id="filters"></div>
+      <div id="list"></div>
+    </section>
+
+    <section id="newSec" hidden>
+      <form id="form" novalidate>
+        <div><label for="fc">Звідки (місто)</label><input id="fc" placeholder="Київ"></div>
+        <div><label for="fk">Країна відправлення</label><select id="fk"></select></div>
+        <div><label for="tc">Куди (місто)</label><input id="tc" placeholder="Варшава"></div>
+        <div><label for="tk">Країна призначення</label><select id="tk"></select></div>
+        <div class="full"><label for="cargo">Що перевозимо</label><input id="cargo" placeholder="Наприклад: 12 палет побутової техніки"></div>
+        <div><label for="w">Вага, кг</label><input id="w" type="number" min="0" inputmode="numeric" placeholder="3000"></div>
+        <div><label for="d">Дата завантаження</label><input id="d" type="date"></div>
+        <div><label for="p">Ваша ціна</label><div class="two"><input id="p" type="number" min="0" inputmode="numeric" placeholder="25000"><select id="cur"><option value="UAH">₴ UAH</option><option value="EUR">€ EUR</option><option value="USD">$ USD</option></select></div></div>
+        <div><label for="ct">Контакт (телефон або email)</label><input id="ct" placeholder="+38 050 000 00 00"></div>
+        <div class="full"><button class="primary" id="send" type="submit">Опублікувати заявку</button><p class="msg" id="fmsg" aria-live="polite"></p></div>
+      </form>
+    </section>
+    <section id="cabSec" hidden>
+      <h2 class="h2">Кабінет: ваші домовленості</h2>
+      <div id="cabList"></div>
+    </section>
+
+    <section id="inboxSec" hidden>
+      <h2 class="h2">Пошта заявок: заявки, які ви взяли</h2>
+      <div id="inboxList"></div>
+    </section>
+  </main>
+  <footer>Назва «Рейс» і контакти — тимчасові. Контакт замовника відкривається перевізнику після того, як він підтвердить рейс.</footer>
+</div>
+
+<div class="ov" id="setBox" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="setT">
+    <div class="dtop"><h2 class="h2" id="setT" style="margin:0">Налаштування</h2><button id="setX" type="button" aria-label="Закрити">✕</button></div>
+    <h3 class="h3">Профіль перевізника</h3>
+    <p class="hint" id="carSt"></p>
+    <div class="fgrid">
+      <div><label for="pn">Ім’я або компанія</label><input id="pn"></div>
+      <div><label for="pp">Телефон</label><input id="pp" inputmode="tel" placeholder="+38 050 000 00 00"></div>
+      <div><label for="pl">Номер авто</label><input id="pl" placeholder="AA 1234 BB"></div>
+      <div><label for="pv">Тип авто та вантажопідйомність</label><input id="pv" placeholder="Тент, 20 т"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="pok"> Підтверджую, що я перевізник і дані вірні</label>
+    <p class="msg err" id="pmsg"></p>
+    <div class="act"><button class="primary" id="pSave" type="button">Зберегти профіль</button><button id="pClear" type="button">Видалити профіль</button></div>
+    <h3 class="h3">Для розробників</h3>
+    <button id="apiBtn" type="button">API</button>
+    <pre id="apiBox" hidden style="margin-top:10px"></pre>
+  </div>
+</div>
+<div class="ov" id="cfBox" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="cfT">
+    <h2 class="h2" id="cfT" style="margin-top:0">Підтвердіть домовленість</h2>
+    <div id="cfBody"></div>
+    <div class="slide"><input type="range" id="sl" min="0" max="100" value="0" aria-label="Потягніть вправо, щоб підтвердити"><span>Потягніть, щоб підтвердити →</span></div>
+    <p class="msg err" id="cfErr"></p>
+    <button id="cfLater" type="button">Пізніше</button>
+  </div>
+</div>
+<script>
+(function(){
+  var COUNTRIES = ['Україна','Польща','Німеччина','Литва','Чехія','Словаччина','Румунія','Угорщина','Молдова','Інша'];
+  var SYM = {UAH:'₴', EUR:'€', USD:'$'};
+  var FILTERS = [['all','Усі'],['open','Вільні'],['ua','По Україні'],['intl','Міжнародні']];
+  var ST = {open:'Вільна', taken:'Є перевізник', agreeing:'Чекає підтвердження', agreed:'Домовились'};
+  var filter = 'all', orders = [], me, store, profile = null, cur = null, later = {}, mem = {};
+
+  function h(t, a, kids){
+    var e = document.createElement(t);
+    for(var k in (a||{})){ if(k==='text') e.textContent = a[k]; else if(k==='class') e.className = a[k]; else e.setAttribute(k, a[k]); }
+    (kids||[]).forEach(function(c){ e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return e;
+  }
+  function $(id){ return document.getElementById(id); }
+  function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return mem[k] || null; } }
+  function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){ mem[k] = v; } }
+
+  // ===== Supabase =====
+  var SB_URL = 'https://jcrcbwweuagekacqymuc.supabase.co';
+  var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpjcmNid3dldWFnZWthY3F5bXVjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MjExNDAsImV4cCI6MjEwODA5NzE0MH0.huVqcBKgGabK0qKWXFdO_FwbDheZ8PN8xYr-2Q6ZS1w';
+  var HEAD = {apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json'};
+
+  me = lsGet('rejs_id');
+  if(!me){ me = 'u' + Math.random().toString(36).slice(2) + Date.now().toString(36); lsSet('rejs_id', me); }
+  try{ profile = JSON.parse(lsGet('rejs_profile') || 'null'); }catch(e){ profile = null; }
+  function isCarrier(){ return !!(profile && profile.ok && profile.name && profile.phone && profile.plate); }
+
+  var notes = $('notes');
+  function showErr(t){ notes.textContent = ''; if(t) notes.appendChild(h('p',{class:'note',text:t})); }
+  function toOrder(r){ return {id:r.id, fromCity:r.from_city, fromCountry:r.from_country, toCity:r.to_city, toCountry:r.to_country, cargo:r.cargo, weight:r.weight, date:r.date, price:r.price, currency:r.currency, contact:r.contact, status:r.status, createdBy:r.created_by, takenBy:r.taken_by, carrier:r.carrier}; }
+  function toRow(o){ return {from_city:o.fromCity, from_country:o.fromCountry, to_city:o.toCity, to_country:o.toCountry, cargo:o.cargo, weight:o.weight, date:o.date || null, price:o.price, currency:o.currency, contact:o.contact, status:'open', created_by:o.createdBy}; }
+  function req(path, opt){ return fetch(SB_URL + '/rest/v1/' + path, opt).then(function(r){ if(!r.ok) throw new Error(r.status); return r; }); }
+  var onData = null;
+  function load(){
+    return req('orders?select=*&status=neq.cancelled&order=created_at.desc', {headers:HEAD}).then(function(r){ return r.json(); }).then(function(rows){ showErr(''); if(onData) onData(rows.map(toOrder)); }).catch(function(){ showErr('Не вдалося завантажити заявки. Перевірте з’єднання або налаштування Supabase.'); });
+  }
+  store = {
+    subscribe: function(cb){ onData = cb; load(); setInterval(load, 8000); },
+    create: function(o){ return req('orders', {method:'POST', headers:Object.assign({Prefer:'return=minimal'}, HEAD), body:JSON.stringify(toRow(o))}).then(load); },
+    // змінює заявку лише якщо вона ще має статус from (захист від одночасних дій)
+    update: function(id, body, from){
+      return req('orders?id=eq.' + encodeURIComponent(id) + '&status=eq.' + from, {method:'PATCH', headers:Object.assign({Prefer:'return=representation'}, HEAD), body:JSON.stringify(body)})
+        .then(function(r){ return r.json(); }).then(function(rows){ if(!rows.length) throw new Error('changed'); return load(); });
+    }
+  };
+
+  // ===== Вкладки =====
+  var VIEWS = {board:['board','tabBoard'], 'new':['newSec','tabNew'], cab:['cabSec','tabCab'], inbox:['inboxSec','tabInbox']};
+  function tab(n){
+    if(n === true) n = 'new'; if(n === false) n = 'board';
+    Object.keys(VIEWS).forEach(function(k){ $(VIEWS[k][0]).hidden = k !== n; $(VIEWS[k][1]).className = k === n ? 'on' : ''; });
+  }
+  Object.keys(VIEWS).forEach(function(k){ $(VIEWS[k][1]).addEventListener('click', function(){ tab(k); }); });
+
+  // ===== Форма заявки =====
+  [$('fk'), $('tk')].forEach(function(s, i){
+    COUNTRIES.forEach(function(c){ s.appendChild(h('option',{value:c,text:c})); });
+    s.value = i === 0 ? 'Україна' : 'Польща';
+  });
+  function flash(text, bad){ var m = $('fmsg'); m.textContent = text; m.className = 'msg' + (bad ? ' err' : ''); }
+  $('form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var fc = $('fc').value.trim(), tc = $('tc').value.trim(), cargo = $('cargo').value.trim(), ct = $('ct').value.trim();
+    if(!fc || !tc || !cargo || !ct){ flash('Заповніть міста, опис вантажу та контакт.', true); return; }
+    var o = {fromCity:fc, fromCountry:$('fk').value, toCity:tc, toCountry:$('tk').value, cargo:cargo,
+      weight:Number($('w').value) || 0, date:$('d').value, price:Number($('p').value) || 0, currency:$('cur').value, contact:ct, createdBy:me};
+    $('send').disabled = true;
+    store.create(o).then(function(){
+      $('form').reset(); $('fk').value = 'Україна'; $('tk').value = 'Польща'; flash('');
+      $('send').disabled = false; tab('board');
+    }).catch(function(){ $('send').disabled = false; flash('Не вдалося опублікувати. Перевірте налаштування Supabase і спробуйте ще раз.', true); });
+  });
+
+  // ===== Картка заявки =====
+  function money(o){ return o.price ? Number(o.price).toLocaleString('uk-UA') + ' ' + (SYM[o.currency] || '') : ''; }
+  function card(o){
+    var mine = o.createdBy === me, byMe = o.takenBy === me, c = o.carrier || {}, st = o.status;
+    var who = [c.name, c.phone, [c.plate, c.vehicle].filter(Boolean).join(' · ')].filter(Boolean).join(', ');
+    var meta = h('div',{class:'meta'});
+    [['Вантаж', o.cargo], ['Вага', o.weight ? o.weight + ' кг' : ''], ['Дата', o.date ? new Date(o.date).toLocaleDateString('uk-UA') : ''], ['Ціна', money(o)]].forEach(function(p){
+      if(p[1]) meta.appendChild(h('span',{},[p[0] + ': ', h('b',{text:p[1]})]));
+    });
+    var act = h('div',{class:'act'});
+    function say(t){ act.appendChild(h('span',{class:'contact',text:t})); }
+    function btn(t, cls, fn){
+      var b = h('button',{type:'button',class:cls || '',text:t});
+      b.addEventListener('click', function(){
+        b.disabled = true;
+        fn().then(function(){ b.disabled = false; }, function(){ b.disabled = false; alert('Не вдалося виконати дію. Заявку могли змінити. Оновіть сторінку.'); });
+      });
+      act.appendChild(b);
+    }
+    if(st === 'open' && !mine){
+      var tb = h('button',{class:'primary',type:'button',text:'Взяти замовлення'});
+      tb.addEventListener('click', function(){
+        if(!isCarrier()){ openSettings(true); return; }
+        tb.disabled = true;
+        store.update(o.id, {status:'taken', taken_by:me, carrier:profile}, 'open').catch(function(){ tb.disabled = false; alert('Не вдалося взяти заявку. Можливо, її вже взяли.'); });
+      });
+      act.appendChild(tb);
+    }
+    if(mine){
+      if(st === 'taken') say('Перевізник: ' + who + '. Домовтесь про деталі, а потім перевізник підтвердить це в «Пошті заявок».');
+      if(st === 'agreeing'){ say('Перевізник ' + (c.name || '') + ' каже, що ви домовились.'); btn('Підтвердити домовленість', 'primary', function(){ openConfirm(o); return Promise.resolve(); }); }
+      if(st === 'agreed') say('Домовились ✓ Перевізник: ' + who + '.');
+      if(st === 'open' || st === 'taken') btn('Скасувати заявку', '', function(){ if(!confirm('Скасувати цю заявку?')) return Promise.resolve(); return store.update(o.id, {status:'cancelled'}, st); });
+    } else if(byMe){
+      if(st === 'taken'){
+        say('Ви взяли заявку. Контакт замовника: ' + o.contact);
+        btn('Ми домовились', 'primary', function(){ return store.update(o.id, {status:'agreeing'}, 'taken'); });
+        btn('Відмовитись', '', function(){ return store.update(o.id, {status:'open', taken_by:null, carrier:null}, 'taken'); });
+      }
+      if(st === 'agreeing') say('Чекаємо, поки клієнт підтвердить домовленість.');
+      if(st === 'agreed') say('Клієнт підтвердив рейс ✓ Контакт замовника: ' + o.contact);
+    } else if(st !== 'open') act.appendChild(h('span',{class:'badge',text:'Вже взято іншим перевізником'}));
+    var intl = o.fromCountry !== o.toCountry;
+    return h('article',{class:'card'},[
+      h('div',{class:'top'},[
+        h('p',{class:'route',text:o.fromCity + ' → ' + o.toCity}),
+        h('span',{class:'badge' + (st === 'open' || st === 'agreed' ? ' open' : ''),text:ST[st] || st})
+      ]),
+      h('div',{class:'meta'},[h('span',{text:o.fromCountry + ' → ' + o.toCountry + (intl ? ' · міжнародне' : '')})]),
+      meta, act
+    ]);
+  }
+
+  // ===== Списки =====
+  function matches(o){
+    if(filter === 'open') return o.status === 'open';
+    if(filter === 'ua') return o.fromCountry === 'Україна' && o.toCountry === 'Україна';
+    if(filter === 'intl') return o.fromCountry !== o.toCountry;
+    return true;
+  }
+  function fillList(id, arr, empty){
+    var el = $(id); el.textContent = '';
+    if(!arr.length){ el.appendChild(h('p',{class:'empty',text:empty})); return; }
+    arr.forEach(function(o){ el.appendChild(card(o)); });
+  }
+  function render(){
+    var deals = orders.filter(function(o){ return o.status === 'agreed' && (o.createdBy === me || o.takenBy === me); });
+    var inbox = orders.filter(function(o){ return o.takenBy === me && ['taken','agreeing','agreed'].indexOf(o.status) > -1; });
+    fillList('list', orders.filter(matches), orders.length ? 'За цим фільтром заявок немає.' : 'Поки що немає заявок. Створіть першу.');
+    fillList('cabList', deals, 'Поки що немає домовленостей.');
+    fillList('inboxList', inbox, 'Ви ще не брали заявок.');
+    $('tabCab').hidden = !deals.length;
+    $('tabInbox').hidden = !isCarrier();
+    if($('cfBox').hidden){
+      var o = orders.filter(function(x){ return x.createdBy === me && x.status === 'agreeing' && !later[x.id]; })[0];
+      if(o) openConfirm(o);
+    }
+  }
+  var fl = $('filters');
+  FILTERS.forEach(function(f){
+    var b = h('button',{type:'button',text:f[1]}); if(f[0] === filter) b.className = 'on';
+    b.addEventListener('click', function(){ filter = f[0]; Array.prototype.forEach.call(fl.children, function(c){ c.className = ''; }); b.className = 'on'; render(); });
+    fl.appendChild(b);
+  });
+
+  // ===== Підтвердження домовленості (slide to accept) =====
+  function openConfirm(o){
+    cur = o; var c = o.carrier || {};
+    $('cfBody').textContent = '';
+    $('cfBody').appendChild(h('p',{},[
+      'Перевізник ', h('b',{text:c.name || '—'}), ' каже, що ви домовились про рейс ', h('b',{text:o.fromCity + ' → ' + o.toCity}),
+      '. Телефон: ' + (c.phone || '—') + '. Авто: ' + ([c.plate, c.vehicle].filter(Boolean).join(', ') || '—') + '.'
+    ]));
+    $('sl').value = 0; $('sl').disabled = false; $('cfErr').textContent = ''; $('cfBox').hidden = false;
+  }
+  $('sl').addEventListener('input', function(){
+    if(+this.value >= 97 && cur){
+      var sl = this, o = cur; sl.disabled = true;
+      store.update(o.id, {status:'agreed'}, 'agreeing').then(function(){ $('cfBox').hidden = true; cur = null; })
+        .catch(function(){ sl.disabled = false; sl.value = 0; $('cfErr').textContent = 'Не вдалося підтвердити. Спробуйте ще раз.'; });
+    }
+  });
+  $('sl').addEventListener('change', function(){ if(+this.value < 97) this.value = 0; });
+  $('cfLater').addEventListener('click', function(){ if(cur) later[cur.id] = true; cur = null; $('cfBox').hidden = true; });
+
+  // ===== Налаштування: профіль перевізника та API =====
+  function openSettings(needCarrier){
+    var p = profile || {};
+    $('pn').value = p.name || ''; $('pp').value = p.phone || ''; $('pl').value = p.plate || ''; $('pv').value = p.vehicle || ''; $('pok').checked = !!p.ok;
+    $('carSt').textContent = isCarrier() ? 'Статус: перевізник підтверджений ✓' : (needCarrier ? 'Щоб брати замовлення, заповніть профіль і підтвердіть, що ви перевізник.' : 'Статус: профіль не заповнено.');
+    $('pmsg').textContent = ''; $('setBox').hidden = false;
+  }
+  $('gear').addEventListener('click', function(){ openSettings(false); });
+  $('setX').addEventListener('click', function(){ $('setBox').hidden = true; });
+  $('setBox').addEventListener('click', function(e){ if(e.target === this) this.hidden = true; });
+  $('pSave').addEventListener('click', function(){
+    var p = {name:$('pn').value.trim(), phone:$('pp').value.trim(), plate:$('pl').value.trim(), vehicle:$('pv').value.trim(), ok:$('pok').checked};
+    if(!p.name || !p.phone || !p.plate || !p.ok){ $('pmsg').textContent = 'Вкажіть ім’я, телефон, номер авто й поставте галочку.'; return; }
+    profile = p; lsSet('rejs_profile', JSON.stringify(p)); $('setBox').hidden = true; render();
+  });
+  $('pClear').addEventListener('click', function(){ profile = null; lsSet('rejs_profile', 'null'); $('setBox').hidden = true; tab('board'); render(); });
+  var A = '-H "apikey: ' + SB_KEY + '" -H "Authorization: Bearer ' + SB_KEY + '"';
+  $('apiBox').textContent = [
+    '# Створити заявку',
+    'curl -X POST "' + SB_URL + '/rest/v1/orders" ' + A + ' -H "Content-Type: application/json" -d \'{"from_city":"Київ","from_country":"Україна","to_city":"Варшава","to_country":"Польща","cargo":"10 палет","contact":"+38 050 000 00 00"}\'',
+    '',
+    '# Отримати вільні заявки',
+    'curl "' + SB_URL + '/rest/v1/orders?select=*&status=eq.open" ' + A,
+    '',
+    '# Поля: from_city, from_country, to_city, to_country, cargo, weight, date, price, currency, contact',
+    '# Статуси: open, taken, agreeing, agreed, cancelled',
+    '# Посилання з даними (на хостингу): ?new=1&fromCity=Київ&toCity=Варшава&cargo=10%20палет',
+    '# З коду сторінки: fillOrder({fromCity:"Київ", toCity:"Варшава"})'
+  ].join('\n');
+  $('apiBtn').addEventListener('click', function(){ $('apiBox').hidden = !$('apiBox').hidden; });
+
+  // ===== Передача даних у форму (URL і код) =====
+  var MAP = {fromCity:'fc', fromCountry:'fk', toCity:'tc', toCountry:'tk', cargo:'cargo', weight:'w', date:'d', price:'p', currency:'cur', contact:'ct'};
+  function fill(vals){
+    Object.keys(MAP).forEach(function(k){
+      if(vals[k] === undefined || vals[k] === null || vals[k] === '') return;
+      var el = $(MAP[k]);
+      if(el.tagName === 'SELECT' && !Array.prototype.some.call(el.options, function(o){ return o.value === String(vals[k]); })) return;
+      el.value = vals[k];
+    });
+  }
+  window.fillOrder = function(vals){ fill(vals || {}); tab('new'); };
+  try{
+    var q = new URLSearchParams(location.search), fromUrl = {};
+    Object.keys(MAP).forEach(function(k){ if(q.has(k)) fromUrl[k] = q.get(k); });
+    fill(fromUrl);
+    if(q.get('new') === '1' || Object.keys(fromUrl).length) tab('new');
+  }catch(e){}
+
+  // ===== Старт =====
+  store.subscribe(function(list){ orders = list; render(); });
+  render();
+})();
+</script>
+</body>
+</html>
